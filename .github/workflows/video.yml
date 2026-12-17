@@ -1,0 +1,19 @@
+name: Video Banao
+on:
+  workflow_dispatch:
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - run: pip install edge-tts requests
+      - run: python make_video.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: meri-video
+          path: |
+            video.mp4
+            script.txt
