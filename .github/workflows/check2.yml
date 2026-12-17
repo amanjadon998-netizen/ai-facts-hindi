@@ -1,0 +1,29 @@
+name: Jaanch2
+on:
+  push:
+    paths: [.github/workflows/check2.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          RAW_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          export GEMINI_API_KEY="$(printf '%s' "$RAW_KEY" | tr -d '[:space:]')"
+          { sudo apt-get update -qq &&
+            sudo apt-get install -y -qq ffmpeg fonts-noto-core &&
+            pip install -q edge-tts requests &&
+            python make_video.py && echo SUCCESS
+          } > full.txt 2>&1 || true
+          python - <<'EOF'
+          import os, re
+          k = os.environ["GEMINI_API_KEY"]
+          lines = open("full.txt", errors="replace").read().strip().splitlines()
+          keep = [l for l in lines if '"message"' in l or '"status"' in l][-2:]
+          keep += lines[-1:]
+          out = "\n".join(l[:200] for l in keep)
+          if "header" in out.lower() or not k.isascii() or len(k)
