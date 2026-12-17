@@ -1,0 +1,27 @@
+^^^^^^
+  File "/usr/lib/python3/dist-packages/requests/sessions.py", line 575, in request
+    prep = self.prepare_request(req)
+  File "/usr/lib/python3/dist-packages/requests/sessions.py", line 484, in prepare_request
+    p.prepare(
+    ~~~~~~~~~^
+        method=request.method.upper(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        hooks=merge_hooks(request.hooks, self.hooks),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/lib/python3/dist-packages/requests/models.py", line 368, in prepare
+    self.prepare_headers(headers)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/requests/models.py", line 490, in prepare_headers
+    check_header_validity(header)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3/dist-packages/requests/utils.py", line 1033, in check_header_validity
+    _validate_header_part(header, value, 1)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/requests/utils.py", line 1049, in _validate_header_part
+    raise InvalidHeader(
+    ...<2 lines>...
+    )
+requests.exceptions.InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'curl "https://generativelanguage.googleapis.com/v1beta/interactions" \\\n  -H \'Content-Type: application/json\' \\\n  -H \'x-goog-api-key: HIDDEN\' \\\n  -X POST \\\n  -d \'{\n    "model": "gemini-4-hydrogen",\n    "input": "Explain how AI works in a few words"\n  }\''
