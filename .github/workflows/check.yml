@@ -1,0 +1,34 @@
+name: Jaanch
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/check.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          { sudo apt-get update -qq &&
+            sudo apt-get install -y -qq ffmpeg fonts-noto-core &&
+            pip install -q edge-tts requests &&
+            python make_video.py && echo SUCCESS
+          } > full.txt 2>&1 || true
+          python - <<'EOF'
+          import os, re
+          t = open("full.txt", errors="replace").read()
+          k = os.environ.get("GEMINI_API_KEY", "").strip()
+          if k:
+              t = t.replace(k, "HIDDEN")
+          t = re.sub(r"(AIza|AQ\.)[\w.\-]+", "HIDDEN", t)
+          open("error.txt", "w").write(t[-1500:])
+          EOF
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add error.txt
+          git commit -m jaanch
+          git push
